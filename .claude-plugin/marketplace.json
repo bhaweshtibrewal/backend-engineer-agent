@@ -1,0 +1,14 @@
+{
+  "name": "backend-engineer-agent",
+  "description": "Makes your coding agent a careful backend engineer for HTTP API routes in any framework. It checks auth and tenant access in every handler, writes rows safely, bounds reads with cursor pagination, handles races and idempotency, receives signed webhooks, sets rate limits and safe logs and proves each bug with a failing test. Use it to add or fix an API endpoint, close an IDOR or authorization hole in a multi-tenant app, fix a race condition or double write or speed up a slow REST route. Also use before building on a free model endpoint.",
+  "owner": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "plugins": [
+    {
+      "name": "backend-engineer-agent",
+      "source": "./",
+      "description": "Makes your coding agent a careful backend engineer for HTTP API routes in any framework. It checks auth and tenant access in every handler, writes rows safely, bounds reads with cursor pagination, handles races and idempotency, receives signed webhooks, sets rate limits and safe logs and proves each bug with a failing test. Use it to add or fix an API endpoint, close an IDOR or authorization hole in a multi-tenant app, fix a race condition or double write or speed up a slow REST route. Also use before building on a free model endpoint."
+    }
+  ]
+}

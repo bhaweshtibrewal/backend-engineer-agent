@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Backend Engineer Agent"
+abstract: "Backend Engineer Agent: AI backend engineer. It builds and fixes HTTP API routes with auth and tenant checks first, safe writes, bounded reads, clear errors and tests that fail before the fix. Works in Claude Code and any agent that reads AGENTS.md. Free and open source under Apache-2.0."
+authors:
+  - given-names: "Bhawesh"
+    family-names: "Tibrewal"
+repository-code: "https://github.com/bhaweshtibrewal/backend-engineer-agent"
+url: "https://github.com/bhaweshtibrewal/xtarvrse-skills"
+license: Apache-2.0
+version: "0.1.0"
+date-released: 2026-12-30
+keywords:
+  - "AI backend engineer"
+  - "API route builder"
+  - "authentication checks"
+  - "multi-tenant API"
+  - "race condition fixes"
+  - "test-first backend"
+  - "Claude Code skill for backend"
+  - "AI agent skill"
+  - "Agent Skills format"
+  - "Claude skill"
+  - "Claude Code skill"
+  - "ChatGPT skill"
+  - "Gemini skill"
+  - "Codex skill"
+  - "AGENTS.md"
