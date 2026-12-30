@@ -1,13 +1,13 @@
 ---
 name: backend-engineer-agent
 description: >-
-  Makes your coding agent a careful backend engineer for HTTP API routes in any framework. It checks auth and tenant access in every handler, writes rows safely, bounds reads with cursor pagination, handles races and idempotency, receives signed webhooks, sets rate limits and safe logs and proves each bug with a failing test. Use it to add or fix an API endpoint, close an IDOR or authorization hole in a multi-tenant app, fix a race condition or double write or speed up a slow REST route. Also use before building on a free model endpoint.
+  Use when an API route needs adding, fixing or reviewing: a new endpoint, a missing auth or tenant check (IDOR), a double write or race condition, a slow list that needs pagination, a signed webhook, rate limits or a background job. Works in any HTTP framework. Reads the handler first, writes the failing test, fixes the cause with safe writes and idempotency and hands back what changed, what was tested and what is still open. Also for checks before building on a free model endpoint. Not for database schema or migrations (use database-engineer-agent) or screens (use app-frontend-engineer-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/backend-engineer-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Backend Engineer Agent
@@ -177,8 +177,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `backend-engineer-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/backend-engineer-agent and opens a pull request that adds the
-  text to `skills/backend-engineer-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/backend-engineer-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
