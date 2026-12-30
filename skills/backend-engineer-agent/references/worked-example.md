@@ -19,9 +19,9 @@ separate steps (route.ts lines 18 to 31). Nothing ties the insert to the invite'
 ```ts
 test("two racing accepts create one membership", async () => {
   const invite = await fakeInvite({ status: "pending", tenant: "company-a" });
-  const [a, b] = await Promise.all([accept(invite.id, userA), accept(invite.id, userA)]);
+  const [a, b] = await Promise.all([accept(invite.id, userA), accept(invite.id, userB)]);
   expect([a.status, b.status].sort()).toEqual([200, 409]);
-  expect(await countMemberships("company-a", userA.id)).toBe(1);
+  expect(await countMemberships("company-a", [userA.id, userB.id])).toBe(1);
 });
 ```
 
