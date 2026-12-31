@@ -2,6 +2,12 @@
 
 All notable changes to Backend Engineer are listed here. Versions follow semantic versioning.
 
+## v0.5.2
+
+- The page has a new title: "Backend Engineer: see who can get into your backend, then fix it". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.5.1
 
 - Fixed: the crew's hub refused v0.5.0, because the sample app held a folder called `[id]`. It has a plain name in the skill now and the script puts the real one back in a temporary copy.
