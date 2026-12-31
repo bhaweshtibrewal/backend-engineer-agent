@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Backend Engineer Agent: API routes with auth first, safe writes and failing-first tests. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Backend Engineer Agent: See which doors into your app a stranger can open, then fix them test first. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Backend Engineer Agent: AI agent skill for Claude, ChatGPT and Gemini
 
-<h3>The backend engineer that proves the bug before it touches the fix.</h3>
+<h3>See which doors into your app a stranger can open, then fix them test first.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="From the worked example: an invite accepted twice at once made two memberships, then the same race makes one." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of route_audit.py on an invented app: eight doors, with no caller check seen at a delete action and a payment webhook." width="100%"></picture></p>
 
 </div>
 
@@ -85,6 +85,20 @@ exists, not that it is right. It does not know your database rules. "Not seen" i
 7. **Free model endpoints.** Measured limits, fallbacks and every answer treated as hostile.
 
 It works on a branch and never deploys.
+
+</details>
+
+<details>
+<summary><b>Repeat the runs on this page</b></summary>
+
+Every terminal on this page is a captured run of the files in this repo. Nothing in it was edited, long lines are only
+wrapped. To repeat them:
+
+```bash
+git clone https://github.com/bhaweshtibrewal/backend-engineer-agent
+cd backend-engineer-agent/skills/backend-engineer-agent
+python3 scripts/route_audit.py scripts/sample-app | head -14
+```
 
 </details>
 
