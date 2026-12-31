@@ -2,6 +2,12 @@
 
 All notable changes to Backend Engineer are listed here. Versions follow semantic versioning.
 
+## v0.5.0
+
+- New: `scripts/route_audit.py` lists every route and server action of a Next.js, Express, Hono, Fastify, FastAPI or Flask app and shows where no caller check is seen, where an id alone picks a row, where a whole body is written and where a limit or a timeout is missing. Tests and a sample app included.
+- New: `references/doors-people-forget.md` with the fix for each and where the script is blind. Sources read on 31 December 2026.
+- Changed: a founder alone is the default. `SKILL.md` is shorter and gives the list before it asks anything.
+
 ## v0.4.0
 
 - The worked example is corrected: what it says now follows from its own numbers and sources.

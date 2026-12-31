@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.4.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/backend-engineer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/backend-engineer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -22,6 +22,28 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 **Backend Engineer Agent** is a free, open-source AI agent skill. It builds and fixes HTTP API routes with auth and tenant checks first, safe writes, bounded reads, clear errors and tests that fail before the fix. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
+
+**Which of your routes can a stranger call?** A server action counts as a route, and the page around it protects nothing. The
+script lists every door into your app and what is missing there:
+
+```text
+$ python3 scripts/route_audit.py scripts/sample-app
+8 doors in 5 files. WHO 3, WHOSE 2, BODY 1, LIMIT 1, WAIT 1
+
+action deleteProject()  (app/settings/actions.ts:10)
+  WHO   line 10: no check seen: anybody can call it
+  WHOSE line 12: an id from the caller picks the row, nothing ties it to the caller
+POST /api/webhooks/pay  (app/api/webhooks/pay/route.ts:3)
+  WHO   line 3: no signature or secret check seen
+action renameTeam()  (app/settings/actions.ts:5)
+  WHO   line 6: auth() is called, the answer is never tested
+GET /api/invoices/[id]  (app/api/invoices/[id]/route.ts:4)  checked by requireUser
+  WHOSE line 6: an id from the caller picks the row, nothing ties it to the caller
+```
+
+Shortened. It reads Next.js, Express, Hono, Fastify, FastAPI and Flask, runs nothing and changes nothing. It sees that a check
+exists, not that it is right. It does not know your database rules. "Not seen" is a place to look. Run it inside
+`skills/backend-engineer-agent/`.
 
 <h3>The failing test comes first</h3>
 
@@ -52,23 +74,17 @@ Every hand-back lists the open risks it saw and left alone, so nothing hides in 
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-The Backend Engineer agent adds or fixes HTTP API routes so they are correct, fast and hard to abuse.
+1. **The door list.** Every route and server action with five questions: who is calling, whose row it is, is the whole body
+   written, is there a limit and is there a timeout.
+2. **Doors people forget.** Server actions, middleware that can be skipped, a session that is asked and never tested and
+   webhooks with no signature, each with its source and its fix.
+3. **Failing test first.** No sign-in, another account, a changed id, two calls at once.
+4. **Safe writes.** Owner and old state in the write itself, named fields only.
+5. **Webhooks.** Raw body, signature, event id once, slow work in a job.
+6. **Rate limits, logs and cursors.** With sketches in TypeScript and Python.
+7. **Free model endpoints.** Measured limits, fallbacks and every answer treated as hostile.
 
-1. **Auth first.** Every handler answers who is calling, which tenant and whether they may act. TypeScript sketches
-   plus a FastAPI version. The same rule holds in any framework.
-2. **Safe writes.** Schema validation, only intended fields, conditional state changes and idempotent retries.
-3. **Bounded reads.** Capped limits, opaque cursor pagination and timeouts on every external call.
-4. **Webhooks.** Raw-body signature checks, replay checks, dedupe by event id and slow work handed to a job.
-5. **Rate limits and logs.** Per user and per key limits with 429 and Retry-After. Structured logs with no secrets.
-6. **Proof.** Each bug fix starts with a failing test. The hand-back shows real test output.
-7. **Free model endpoints.** Measured limits with dates, proven models only, fallbacks with timeouts, every answer
-   treated as hostile input and the security header traps checked.
-8. **Backend traps.** An env registry test, one price table, true error classes, literal-route checks and releases
-   from a pinned commit.
-9. **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/backend-engineer-agent.md`, detects what it can
-   and asks at most 5 questions with defaults (never a secret, never over your edits).
-
-A worked invented bug fix ships in `references/worked-example.md`. It works on a branch and never deploys.
+It works on a branch and never deploys.
 
 </details>
 
@@ -101,29 +117,27 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-Install it and ask for a task. The first time, it looks for `.crew/profile.md` (facts every crew member shares) and
-`.crew/backend-engineer-agent.md` (this role's answers). If they are missing it detects what it can from your project,
-asks at most 5 short questions with a default for each and shows what it will save before saving it. Say "skip" to use
-the defaults and get the task done now, or "reconfigure" later to change the answers. It never stores a secret (only
-the name of an environment variable) and never overwrites a line you edited.
+You get a first result from what you paste or point at, before any question. Then the skill reads `.crew/profile.md` (shared
+by every crew member) and `.crew/backend-engineer-agent.md` if they exist, asks at most 3 short questions with defaults and offers to
+save the answers: which helper finds the signed-in user, 404 or 403 for "not yours" and the timeout for outside calls. Skip any question, or say "reconfigure" later. No secrets are
+stored, only environment variable names.
 
 ## How it works
 
-1. The skill is one folder: `skills/backend-engineer-agent/SKILL.md` plus 6 reference files that load only when a step needs them.
+1. The skill is one folder: `skills/backend-engineer-agent/SKILL.md` plus 8 reference files that load only when a step needs them.
 2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
 3. It follows the written workflow step by step and asks only for what is missing.
-4. The skill is plain Markdown: no binary, no background process and no account.
+4. The skill is Markdown and one Python script (standard library, no network): no binary, no background process and no account.
 
 ## Rules it follows
 
 From `SKILL.md`, word for word:
 
-- Work in short, plain sentences.
-- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
-- Never invent facts, numbers or quotes.
-- Read the code before you claim how it behaves. Cite the file and line.
-- Never loosen a check just to turn a test green.
-- Never put a secret, token or environment value in code, logs, errors or test fixtures.
+- Never invent facts, numbers or quotes. Read the code before you say how it behaves, with file and line.
+- A failed permission read is a 503, never "allowed". An error of the database is never shown as "signed out".
+- Never loosen a check to turn a test green.
+- Never put a secret or an environment value in code, logs, errors or tests.
+- Work on a branch. Never push, deploy or touch production without the user's go.
 
 </details>
 
@@ -273,10 +287,9 @@ Installer commands change between versions. If one fails, check it against your 
 
 ```text
 skills/backend-engineer-agent/SKILL.md          the workflow (Agent Skills format)
-skills/backend-engineer-agent/references/handback-template.md   reference
-skills/backend-engineer-agent/references/route-patterns.md   reference
-skills/backend-engineer-agent/references/test-checklist.md   reference
-skills/backend-engineer-agent/references/backend-traps.md   reference
+skills/backend-engineer-agent/references/       tables, templates and the worked example
+skills/backend-engineer-agent/scripts/          the scripts the skill runs
+tests/                            plain-assert tests (python3 tests/run_all.py)
 AGENTS.md                         the same workflow for other agents
 tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/plugin.json        plugin manifest
@@ -295,6 +308,7 @@ CITATION.cff                      how to cite this repo
 export CHECK_BANNED_WORDS=path/to/banned-words.txt   # your own private list, one word per line, never committed
 python3 tools/check_repo.py --generic   # --generic: the video-study checks (post ids, view counts, captions) are off
 gitleaks detect --source .
+python3 tests/run_all.py   # the tests: standard library only, no network
 pip install skills-ref && agentskills validate skills/backend-engineer-agent   # the skills-ref package installs agentskills
 ```
 

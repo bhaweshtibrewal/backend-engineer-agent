@@ -5,9 +5,9 @@
 Backend Engineer Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/backend-engineer-agent. Apache-2.0. See NOTICE.
 Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
-Licence: Apache-2.0. Version: 0.4.0. The skill file is the source of truth for the workflow.
+Licence: Apache-2.0. Version: 0.5.0. The skill file is the source of truth for the workflow.
 
-Self-setup: on first use it reads .crew/profile.md and .crew/backend-engineer-agent.md, detects what it can and asks at most 5 questions with defaults; "reconfigure" asks again.
+Self-setup: on first use it reads .crew/profile.md and .crew/backend-engineer-agent.md, gives a first result, then asks at most 3 questions with defaults; "reconfigure" asks again.
 
 ## Use it with
 
@@ -21,13 +21,16 @@ Self-setup: on first use it reads .crew/profile.md and .crew/backend-engineer-ag
 - [README](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/README.md): what it does, example prompts, FAQ and every install route
 - [SKILL.md](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/skills/backend-engineer-agent/SKILL.md): the full workflow in Agent Skills format
 - [AGENTS.md](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/AGENTS.md): the same workflow as plain instructions for agents that do not load skills
-- [handback-template.md](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/skills/backend-engineer-agent/references/handback-template.md): reference the skill loads on demand
+- [route_audit.py](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/skills/backend-engineer-agent/scripts/route_audit.py): script the skill runs
+- [sample-app](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/skills/backend-engineer-agent/scripts/sample-app): script the skill runs
+- [doors-people-forget.md](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/skills/backend-engineer-agent/references/doors-people-forget.md): reference the skill loads on demand
 - [route-patterns.md](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/skills/backend-engineer-agent/references/route-patterns.md): reference the skill loads on demand
-- [test-checklist.md](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/skills/backend-engineer-agent/references/test-checklist.md): reference the skill loads on demand
 - [webhooks-and-jobs.md](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/skills/backend-engineer-agent/references/webhooks-and-jobs.md): reference the skill loads on demand
-- [worked-example.md](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/skills/backend-engineer-agent/references/worked-example.md): reference the skill loads on demand
-- [free-inference-endpoints.md](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/skills/backend-engineer-agent/references/free-inference-endpoints.md): reference the skill loads on demand
+- [test-checklist.md](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/skills/backend-engineer-agent/references/test-checklist.md): reference the skill loads on demand
 - [backend-traps.md](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/skills/backend-engineer-agent/references/backend-traps.md): reference the skill loads on demand
+- [free-inference-endpoints.md](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/skills/backend-engineer-agent/references/free-inference-endpoints.md): reference the skill loads on demand
+- [handback-template.md](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/skills/backend-engineer-agent/references/handback-template.md): reference the skill loads on demand
+- [worked-example.md](https://github.com/bhaweshtibrewal/backend-engineer-agent/blob/main/skills/backend-engineer-agent/references/worked-example.md): reference the skill loads on demand
 
 ## Install
 

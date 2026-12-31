@@ -1,7 +1,35 @@
-# Worked example: "accept clicked twice creates two records"
+# Worked example: a door list, then a double accept
 
-Everything here is invented. Company A runs a small invite tool. A user reports two memberships after two people
-clicked accept on the same invite at once.
+Everything here is invented. First a founder's app with eight doors, then one bug at Company A.
+
+## The door list
+
+The app sends invoices. It has one founder and 60 customers. `scripts/sample-app` is its code, and this is the head of the real
+output of `python3 scripts/route_audit.py scripts/sample-app`:
+
+```text
+8 doors in 5 files. WHO 3, WHOSE 2, BODY 1, LIMIT 1, WAIT 1
+```
+
+After opening each line:
+
+| Door | What a stranger can do | Verdict |
+|---|---|---|
+| action `deleteProject()` | Delete any project by its id, with no account | Hole, fix first |
+| `POST /api/webhooks/pay` | Mark any invoice as paid | Hole, fix first |
+| `GET /api/invoices/[id]` | Any customer reads any other customer's invoice | Hole |
+| `PATCH /api/invoices/[id]` | A customer changes the amount or the owner of an invoice | Hole |
+| action `renameTeam()` | Nothing: without a session it crashes with a 500 | Bug, small |
+| `GET /api/invoices` | Slow once a customer has thousands | Later |
+| `POST /api/invoices` | Hangs when the rate service hangs | Later |
+
+Eight doors, seven with something missing: four holes, one small bug, two for later. `GET /api/notes` is clean. The fix of the third hole is one
+word in one query: `where: { id: params.id, userId: user.id }`.
+
+## "Accept clicked twice creates two records"
+
+Company A runs a small invite tool. A user reports two memberships after two people clicked accept on the same invite at
+once.
 
 ## 1. Intake
 
