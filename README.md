@@ -23,28 +23,6 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
-**Which of your routes can a stranger call?** A server action counts as a route, and the page around it protects nothing. The
-script lists every door into your app and what is missing there:
-
-```text
-$ python3 scripts/route_audit.py scripts/sample-app
-8 doors in 5 files. WHO 3, WHOSE 2, BODY 1, LIMIT 1, WAIT 1
-
-action deleteProject()  (app/settings/actions.ts:10)
-  WHO   line 10: no check seen: anybody can call it
-  WHOSE line 12: an id from the caller picks the row, nothing ties it to the caller
-POST /api/webhooks/pay  (app/api/webhooks/pay/route.ts:3)
-  WHO   line 3: no signature or secret check seen
-action renameTeam()  (app/settings/actions.ts:5)
-  WHO   line 6: auth() is called, the answer is never tested
-GET /api/invoices/[id]  (app/api/invoices/[id]/route.ts:4)  checked by requireUser
-  WHOSE line 6: an id from the caller picks the row, nothing ties it to the caller
-```
-
-Shortened. It reads Next.js, Express, Hono, Fastify, FastAPI and Flask, runs nothing and changes nothing. It sees that a check
-exists, not that it is right. It does not know your database rules. "Not seen" is a place to look. Run it inside
-`skills/backend-engineer-agent/`.
-
 <h3>The failing test comes first</h3>
 
 <img align="right" src="assets/row-1.svg" alt="The failing test comes first: quoted from the worked example" width="470">
@@ -73,6 +51,28 @@ Every hand-back lists the open risks it saw and left alone, so nothing hides in 
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
+
+**Which of your routes can a stranger call?** A server action counts as a route, and the page around it protects nothing. The
+script lists every door into your app and what is missing there:
+
+```text
+$ python3 scripts/route_audit.py scripts/sample-app
+8 doors in 5 files. WHO 3, WHOSE 2, BODY 1, LIMIT 1, WAIT 1
+
+action deleteProject()  (app/settings/actions.ts:10)
+  WHO   line 10: no check seen: anybody can call it
+  WHOSE line 12: an id from the caller picks the row, nothing ties it to the caller
+POST /api/webhooks/pay  (app/api/webhooks/pay/route.ts:3)
+  WHO   line 3: no signature or secret check seen
+action renameTeam()  (app/settings/actions.ts:5)
+  WHO   line 6: auth() is called, the answer is never tested
+GET /api/invoices/[id]  (app/api/invoices/[id]/route.ts:4)  checked by requireUser
+  WHOSE line 6: an id from the caller picks the row, nothing ties it to the caller
+```
+
+Shortened. It reads Next.js, Express, Hono, Fastify, FastAPI and Flask, runs nothing and changes nothing. It sees that a check
+exists, not that it is right. It does not know your database rules. "Not seen" is a place to look. Run it inside
+`skills/backend-engineer-agent/`.
 
 1. **The door list.** Every route and server action with five questions: who is calling, whose row it is, is the whole body
    written, is there a limit and is there a timeout.
