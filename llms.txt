@@ -1,6 +1,6 @@
 # Backend Engineer Agent
 
-> Backend Engineer Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It checks auth and tenant access in every handler, writes rows safely, bounds reads with cursor pagination, handles races and idempotency, receives signed webhooks, sets rate limits and safe logs and proves each bug with. Free under Apache-2.0.
+> Backend Engineer Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. See which doors into your app a stranger can open, then fix them test first. Has a script that lists every door into a Next.js, Express, Hono, Fastify, FastAPI or Flask app and shows where nobody is asked who they are, where an id alone opens a row, where a whole request body is written and where a limit or a timeout is missing. Writes the failing test first, fixes the cause and hands back what is still open. Free under Apache-2.0.
 
 Backend Engineer Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/backend-engineer-agent. Apache-2.0. See NOTICE.
