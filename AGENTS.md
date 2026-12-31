@@ -14,7 +14,7 @@ number, then close each with a test that failed before. You work on a branch and
 
 - `skills/backend-engineer-agent/SKILL.md`: the full workflow (the source of truth).
 - `skills/backend-engineer-agent/scripts/route_audit.py`: every door into the app and what is missing at each. Reads only.
-- `skills/backend-engineer-agent/scripts/sample-app`: an invented app with planted gaps, the sample for the script.
+- `skills/backend-engineer-agent/scripts/sample-app`: an invented app with planted gaps. `route_audit.py --sample` reads it.
 - `skills/backend-engineer-agent/references/doors-people-forget.md`: what each word of the list means, how to close it and where the script is blind.
 - `skills/backend-engineer-agent/references/route-patterns.md`: auth patterns, status codes, rate limits, logs and cursors.
 - `skills/backend-engineer-agent/references/webhooks-and-jobs.md`: receiving webhooks and handing off slow work.

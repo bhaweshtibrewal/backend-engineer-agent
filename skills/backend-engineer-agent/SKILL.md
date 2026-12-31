@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/backend-engineer-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Backend Engineer Agent
@@ -121,7 +121,7 @@ paths or secrets.
 ## References
 
 - `scripts/route_audit.py`: every door into the app and what is missing at each. Reads only.
-- `scripts/sample-app`: an invented app with planted gaps, the sample for the script.
+- `scripts/sample-app`: an invented app with planted gaps. `route_audit.py --sample` reads it.
 - `references/doors-people-forget.md`: what each word of the list means, how to close it and where the script is blind.
 - `references/route-patterns.md`: auth patterns, status codes, rate limits, logs and cursors.
 - `references/webhooks-and-jobs.md`: receiving webhooks and handing off slow work.

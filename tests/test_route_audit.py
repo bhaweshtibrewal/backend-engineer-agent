@@ -26,10 +26,18 @@ def run(files, *extra):
 def test_sample_app_finds_every_planted_gap():
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        code = ra.main([str(BASE / "sample-app")])
+        code = ra.main(["--sample"])
     text = out.getvalue()
     assert code == 1 and "8 doors in 5 files. WHO 3, WHOSE 2, BODY 1, LIMIT 1, WAIT 1" in text, text
     assert "/api/notes" not in text  # the clean one stays quiet
+    assert "(app/api/invoices/[id]/route.ts:4)" in text and "by-id" not in text  # the name Next.js needs is back
+
+
+def test_real_projects_keep_their_odd_folder_names():
+    door = "export async function DELETE(req, { params }) { await db.row.delete({ where: { id: params.id } }); return new Response(); }\n"
+    names = ["app/api/rows/[id]/route.ts", "app/api/files/[...path]/route.ts", "app/(shop)/api/cart/[[...item]]/route.ts"]
+    code, out = run({n: door for n in names})
+    assert code == 1 and all(f"({n}:1)" in out for n in names), out
 
 
 def test_express_middleware_router_and_mount():

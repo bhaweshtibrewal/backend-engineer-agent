@@ -3,6 +3,7 @@
 
   python3 route_audit.py path/to/your/app
   python3 route_audit.py path/to/your/app --all      doors with nothing missing too
+  python3 route_audit.py --sample                    the invented app next to this file, read from a temporary copy
 
 Reads Next.js (route files, pages/api and "use server" actions), Express style routes (Express, Hono, Fastify) in JavaScript or
 TypeScript and FastAPI or Flask in Python. For each door it looks for five things:
@@ -22,7 +23,9 @@ import argparse
 import ast
 import pathlib
 import re
+import shutil
 import sys
+import tempfile
 
 SKIP = {"node_modules", ".git", ".next", "dist", "build", "out", "coverage", ".venv", "venv", "__pycache__", "vendor", ".turbo",
         ".vercel", "test", "tests", "__tests__", "e2e", "site-packages"}
@@ -525,11 +528,29 @@ def py_audit(rel, src):
     return doors
 
 
+def sample(more: list[str]) -> int:
+    """The invented app. Next.js wants a folder called [id]. The crew's hub refuses such a name, so it is by-id in the skill."""
+    kept = pathlib.Path(__file__).resolve().with_name("sample-app")
+    if not kept.is_dir():
+        print(f"NOTHING READ: no folder at {kept}")
+        return 2
+    with tempfile.TemporaryDirectory() as t:
+        app = pathlib.Path(shutil.copytree(kept, pathlib.Path(t, "app")))
+        doors = app / "app/api/invoices"
+        (doors / "by-id").rename(doors / "[id]")
+        return main([str(app), *more])
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("app", help="folder of your app")
+    ap.add_argument("app", nargs="?", help="folder of your app")
     ap.add_argument("--all", action="store_true", help="list doors with nothing missing too")
+    ap.add_argument("--sample", action="store_true", help="read the invented app instead of yours")
     args = ap.parse_args(argv)
+    if args.sample == bool(args.app):
+        ap.error("give the folder of your app, or --sample alone")
+    if args.sample:
+        return sample(["--all"] if args.all else [])
     root = pathlib.Path(args.app)
     if not root.is_dir():
         print(f"NOTHING READ: no folder at {root}")

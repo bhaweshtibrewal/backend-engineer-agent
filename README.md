@@ -56,7 +56,7 @@ Every hand-back lists the open risks it saw and left alone, so nothing hides in 
 script lists every door into your app and what is missing there:
 
 ```text
-$ python3 scripts/route_audit.py scripts/sample-app
+$ python3 scripts/route_audit.py --sample
 8 doors in 5 files. WHO 3, WHOSE 2, BODY 1, LIMIT 1, WAIT 1
 
 action deleteProject()  (app/settings/actions.ts:10)
@@ -97,7 +97,7 @@ wrapped. To repeat them:
 ```bash
 git clone https://github.com/bhaweshtibrewal/backend-engineer-agent
 cd backend-engineer-agent/skills/backend-engineer-agent
-python3 scripts/route_audit.py scripts/sample-app | head -14
+python3 scripts/route_audit.py --sample | head -14
 ```
 
 </details>

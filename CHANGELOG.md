@@ -2,6 +2,11 @@
 
 All notable changes to Backend Engineer are listed here. Versions follow semantic versioning.
 
+## v0.5.1
+
+- Fixed: the crew's hub refused v0.5.0, because the sample app held a folder called `[id]`. It has a plain name in the skill now and the script puts the real one back in a temporary copy.
+- New: `route_audit.py --sample` reads the invented app. It replaces `route_audit.py scripts/sample-app`. Your own project is read as before, folders in brackets included.
+
 ## v0.5.0
 
 - New: `scripts/route_audit.py` lists every route and server action of a Next.js, Express, Hono, Fastify, FastAPI or Flask app and shows where no caller check is seen, where an id alone picks a row, where a whole body is written and where a limit or a timeout is missing. Tests and a sample app included.

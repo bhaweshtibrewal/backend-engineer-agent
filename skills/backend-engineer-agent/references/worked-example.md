@@ -5,7 +5,7 @@ Everything here is invented. First a founder's app with eight doors, then one bu
 ## The door list
 
 The app sends invoices. It has one founder and 60 customers. `scripts/sample-app` is its code, and this is the head of the real
-output of `python3 scripts/route_audit.py scripts/sample-app`:
+output of `python3 scripts/route_audit.py --sample`:
 
 ```text
 8 doors in 5 files. WHO 3, WHOSE 2, BODY 1, LIMIT 1, WAIT 1
