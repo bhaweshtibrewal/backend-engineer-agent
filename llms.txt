@@ -1,19 +1,19 @@
 # Backend Engineer Agent
 
-> Backend Engineer Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. See which doors into your app a stranger can open, then fix them test first. Has a script that lists every door into a Next.js, Express, Hono, Fastify, FastAPI or Flask app and shows where nobody is asked who they are, where an id alone opens a row, where a whole request body is written and where a limit or a timeout is missing. Writes the failing test first, fixes the cause and hands back what is still open. Free under Apache-2.0.
+> Backend Engineer Agent: an AI agent skill for any AI assistant or agent. See which doors into your app a stranger can open, then fix them test first. Has a script that lists every door into a Next.js, Express, Hono, Fastify, FastAPI or Flask app and shows where nobody is asked who they are, where an id alone opens a row, where a whole request body is written and where a limit or a timeout is missing. Writes the failing test first, fixes the cause and hands back what is still open. Free under Apache-2.0.
 
 Backend Engineer Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/backend-engineer-agent. Apache-2.0. See NOTICE.
 Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
-Licence: Apache-2.0. Version: 0.5.2. The skill file is the source of truth for the workflow.
+Licence: Apache-2.0. Version: 0.5.3. The skill file is the source of truth for the workflow.
 
 Self-setup: on first use it reads .crew/profile.md and .crew/backend-engineer-agent.md, gives a first result, then asks at most 3 questions with defaults; "reconfigure" asks again.
 
 ## Use it with
 
-- Claude Code, the Claude apps and the Claude API: load `skills/backend-engineer-agent/SKILL.md` (Agent Skills format)
-- ChatGPT (Business, Enterprise, Healthcare and Edu) and the Gemini app: upload the skill folder as a skill
-- Codex, Antigravity, Gemini CLI, Cursor (now Grok Build), GitHub Copilot, Devin Desktop, OpenCode and goose: copy the folder into `.agents/skills/`
+- Any AI assistant or agent that loads the Agent Skills format: load `skills/backend-engineer-agent/SKILL.md`
+- A chat assistant that takes skill uploads: upload the skill folder as a skill
+- A coding agent or a local agent: copy the folder into `.agents/skills/`
 - Any other agent: follow `AGENTS.md`
 
 ## Docs
@@ -35,7 +35,7 @@ Self-setup: on first use it reads .crew/profile.md and .crew/backend-engineer-ag
 ## Install
 
 - Skills installer: `npx skills add bhaweshtibrewal/backend-engineer-agent`
-- Claude Code: `/plugin marketplace add bhaweshtibrewal/backend-engineer-agent` then `/plugin install backend-engineer-agent@backend-engineer-agent`
+- A plugin marketplace: `/plugin marketplace add bhaweshtibrewal/backend-engineer-agent` then `/plugin install backend-engineer-agent@backend-engineer-agent`
 
 ## Optional
 
