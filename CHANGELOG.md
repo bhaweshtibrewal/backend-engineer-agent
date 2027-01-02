@@ -2,6 +2,14 @@
 
 All notable changes to Backend Engineer are listed here. Versions follow semantic versioning.
 
+## v0.5.4
+
+- `route_audit.py` finds doors it missed without a word: a Hono or Express router with any name, a path with an optional part such as `/u/:id?`, FastAPI doors with an empty path or `path=`, two Python doors with the same function name and route folders called `test` or `build`.
+- A check on `/user` no longer counts for `/users`.
+- An id in the brackets of a server action, and one taken from `{ params: { id } }`, is now seen as coming from the caller (WHOSE).
+- Mongoose `findOneAndUpdate`, Sequelize, Supabase `rpc`, typed `sql<T>`, SQLModel `exec` and Flask `Item.query.get` count as touching data. Before, such a door without a check was listed as "no data seen behind it".
+- The whole body as second argument, `findByIdAndUpdate(id, req.body)`, and in `new User(req.body)` is reported (BODY). `axios.get<T>()` without a timeout is reported (WAIT).
+
 ## v0.5.3
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.

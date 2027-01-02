@@ -1,7 +1,7 @@
 {
   "name": "backend-engineer-agent",
   "description": "Use when an API route needs adding, fixing or reviewing: a new endpoint, a missing auth or tenant check (IDOR), a double write or race condition, a slow list that needs pagination, a signed webhook, rate limits or a background job. Also when you ask which of your routes and server actions anybody can call. Has a script that lists every door into a Next.js, Express, Hono, Fastify, FastAPI or Flask app and shows where nobody is asked who they are, where an id alone opens a row, where a whole request body is written and where a limit or a timeout is missing. Works in any HTTP framework. Writes the failing test first, fixes the cause and hands back what is still open. Also for checks before building on a free model endpoint. Not for database schema or migrations (use database-engineer-agent) or screens (use app-frontend-engineer-agent).",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "author": {
     "name": "Bhawesh Tibrewal"
   },

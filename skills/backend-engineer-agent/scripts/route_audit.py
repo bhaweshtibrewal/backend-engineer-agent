@@ -42,9 +42,11 @@ OWNER = (r"(?:user|member|owner|session|caller|account|tenant|org|organi[sz]atio
          r"(?:_?[iI][dD]\b|\??\.\w|s\b)|created_?[bB]y|auth\.uid|\b(?:owner|tenant|sub)\b|current_user|\bclaims\b")
 DB = (r"\.(?:findMany|findFirst|findFirstOrThrow|findUnique|findUniqueOrThrow|findOne|findById|findByIdAndUpdate|findByIdAndDelete|find"
       r"|create|createMany|insertOne|insertMany|insert|update|updateOne|updateMany|upsert|delete|deleteOne|deleteMany|select|from|query"
-      r"|execute|\$queryRaw\w*|\$executeRaw\w*|prepare|collection|filter|filter_by|get_or_404|scalars?|scalar_one\w*|add|merge)\s*(?:<[^<>()]*>)?[(`]|\bsql`")
+      r"|execute|\$queryRaw\w*|\$executeRaw\w*|prepare|collection|filter|filter_by|get_or_404|scalars?|scalar_one\w*|add|merge|findOneAndUpdate|findOneAndDelete|findOneAndReplace|replaceOne|bulkWrite"
+      r"|findAll|findAndCountAll|findByPk|findBy|findOneBy|bulkCreate|aggregate|rpc)\s*(?:<[^<>()]*>)?[(`]|\.destroy\(\s*\{|\bsql(?:<[^`;]*>)?`")
+PY_DB = DB + r"|\.query\.\w+\(|\.exec\("
 WRITE = (r"\.(?:create|createMany|insertOne|insertMany|insert|update|updateOne|updateMany|upsert|delete|deleteOne|deleteMany|findByIdAndUpdate"
-         r"|findByIdAndDelete|\$executeRaw\w*|save)\s*[(`]|\b(?:INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM)\b")
+         r"|findByIdAndDelete|\$executeRaw\w*|save|findOneAndUpdate|findOneAndDelete|findOneAndReplace|replaceOne|bulkWrite|bulkCreate)\s*[(`]|\.destroy\(\s*\{|\b(?:INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM)\b")
 FROM_CALLER = (r"\b(?:req|request|ctx\.req|ctx\.request|event)\.(?:params|query|body|nextUrl|path_params|query_params|args|form|json|get_json)\b"
                r"|\bc\.req\.(?:param|query|json|parseBody|valid)\b|\bsearchParams\b|\bparams\b|\bformData\b")
 HOOK = re.compile(r"webhook|callback|/hooks?/|/cron|stripe-event", re.I)
@@ -237,9 +239,10 @@ def js_doors(u):
         inner = re.search(r"\{\s*['\"]use server['\"]", code[a:b])
         if inner or (whole and re.search(rf"export\s+(?:async\s+function\s+{fn}\b|const\s+{fn}\b)", blank[max(0, a - 16):a + len(fn) + 30])):
             door(a, f"action {fn}()", a, b)
+    made = set(re.findall(r"\b(?:const|let|var)\s+(\w+)\s*(?::[^=\n]+)?=\s*(?:new\s+(?:OpenAPI)?Hono\b|new\s+Router\b|(?:express|[Ff]astify|(?:express\.|require\([^)]*\)\.)?Router)\s*\()", blank))
     for m in re.finditer(r"\b(\w+)\s*\.\s*(get|post|put|patch|delete|all)\s*\(\s*(['\"`])", blank):
         path = re.match(r"[^'\"`]*", code[m.end():])[0]
-        if re.search(r"(?:^|_)(?:app|api|server|fastify|hono|r|routes?)$|rout(?:er|es)$|app$|api$", m[1], re.I) and path.startswith(("/", "*")) and not re.search(r"\$\{|\?|https?:", path):
+        if (m[1] in made or re.search(r"(?:^|_)(?:app|api|server|fastify|hono|r|routes?)$|rout(?:er|es)$|app$|api$", m[1], re.I)) and path.startswith(("/", "*")) and not re.search(r"\$\{|\?(?![/(]|$)|https?:", path):
             i = blank.index("(", m.start(2))
             if not re.search(r"=>|\bfunction\b|,\s*[A-Za-z_][\w.]*\s*[,)(]", blank[i:closing(blank, i)]):
                 continue  # a client call such as api.get("/x"), not a door
@@ -356,11 +359,17 @@ class Project:
         return out
 
 
-def judge(texts, hook):
-    """Gaps other than WHO, from [(unit, blank, code)] of the handler and what it calls."""
+def given_ids(head):
+    """Ids a caller hands over in the brackets of an action, or as { params: { id } } of a route."""
+    return {n for n in re.findall(r"\b(\w+)\s*(?=[,:}=?)])", head) if re.search(r"^(?:id|slug)$|\wId$|_id$", n)}
+
+
+def judge(texts, hook, given=()):
+    """Gaps other than WHO, from [(unit, blank, code)] of the handler and what it calls. given: ids among the handler's parameters."""
     gaps = []
-    for where, blank, code in texts:
-        ids = set(re.findall(r"(?:const|let|var)\s+(?:\{\s*)?(\w+)[^=;\n]*=\s*(?:await\s+)?[^;\n]*?(?:" + FROM_CALLER + ")", blank))
+    for n, (where, blank, code) in enumerate(texts):
+        ids = set(given) if n == 0 else set()
+        ids |= set(re.findall(r"(?:const|let|var)\s+(?:\{\s*)?(\w+)[^=;\n]*=\s*(?:await\s+)?[^;\n]*?(?:" + FROM_CALLER + ")", blank))
         for grp in re.findall(r"(?:const|let|var)\s+\{([^}]*)\}\s*(?::[^=;]+)?=\s*(?:await\s+)?[^;\n]*?(?:" + FROM_CALLER + ")", blank):
             ids |= set(re.findall(r"(\w+)\s*(?:,|$|=)", grp))
         caller = FROM_CALLER + ("|" + "|".join(rf"\b{re.escape(v)}\b" for v in sorted(ids)) if ids else "") + r"|\$\{\s*(?:id|\w+Id)\b"
@@ -370,6 +379,8 @@ def judge(texts, hook):
         bound = re.search(OWNER.replace("|s\\b", ""), "") is None and re.search(
             r"(?:!==?|===?|\bin\b|includes\()[^;\n]*(?:" + OWNER + r")|(?:" + OWNER + r")[^;\n]*(?:!==?|===?)|\b(?:can|is|has|require|check|assert|ensure|verify)\w*"
             r"(?:Member|Owner|Access|Permission|Role|Admin|Tenant|Org|Workspace)\w*\(", re.sub(r"(?:!==?|===?)\s*(?:null|undefined|\"\s*\"|'\s*')", "", blank))
+        for m in re.finditer(rf"\bnew\s+(?!\w*(?:Error|Response|Request|Headers|URL|Params|Date|Map|Set|Blob|Data)\b)[A-Z]\w*\(\s*(?:\{{\s*\.\.\.\s*)?(?:{raw})", blank) if re.search(r"\.save\(", blank) else ():
+            gaps.append((where(m.start()), "BODY", "the whole request body goes into the write"))
         done = set()
         for m in re.finditer(DB, blank):
             a = max(blank.rfind(";", 0, m.start()), blank.rfind("{\n", 0, m.start()), blank.rfind("}\n", 0, m.start())) + 1
@@ -385,13 +396,14 @@ def judge(texts, hook):
             by_id = re.search(r"(?:\bid\b|\w+Id\b|_id\b|\bslug\b)", raw_st) and re.search(caller, st)
             if by_id and not re.search(OWNER, raw_st) and not bound and not hook:
                 gaps.append((at, "WHOSE", "an id from the caller picks the row, nothing ties it to the caller"))
-            if re.search(WRITE, raw_st) and re.search(rf"\.\.\.\s*(?:{raw})|\b(?:data|set|values)\s*:\s*(?:{raw})|\.(?:insert|update|upsert|values|set|create|insertOne)\(\s*\[?\s*(?:{raw})|\b(?:{'|'.join(bodies) or 'zz'})\s*\)$", st):
+            if re.search(WRITE, raw_st) and re.search(rf"\.\.\.\s*(?:{raw})|\b(?:data|set|values)\s*:\s*(?:{raw})|\.(?:insert|update|upsert|values|set|create|insertOne)\(\s*\[?\s*(?:{raw})|\b(?:{'|'.join(bodies) or 'zz'})\s*\)$"
+                                                    rf"|\.(?:findByIdAndUpdate|findOneAndUpdate|findOneAndReplace|updateOne|updateMany|replaceOne)\([^;]*,\s*(?:\{{\s*\$set\s*:\s*)?(?:{raw})\s*[,)}}]", st):
                 gaps.append((at, "BODY", "the whole request body goes into the write"))
-            lists = re.search(r"\.findMany\(|\.find\(\s*(?:\{[^{}]*\})?\s*\)|\.collection\([^)]*\)\.find\(|\bselect\b(?![^;]*\bcount\s*\()[^;]*\bfrom\b|\.select\(", raw_st, re.I)
+            lists = re.search(r"\.findMany\(|\.findAll\(|\.find\(\s*(?:\{[^{}]*\})?\s*\)|\.collection\([^)]*\)\.find\(|\bselect\b(?![^;]*\bcount\s*\()[^;]*\bfrom\b|\.select\(", raw_st, re.I)
             one = re.search(r"\b(?:take|limit|first|top)\b\s*[:(]?|\.(?:range|single|maybeSingle|findOne|limit|first|get)\(|\bLIMIT\b|\bhead\s*:|\.(?:insert|update|upsert|delete)\(|\bcount\s*\(|where\s+id\s*=|\.eq\(\s*['\"]id['\"]", raw_st, re.I)
             if lists and not one and not re.search(r"\.in\(|\bIN\s*\(|\bin\s*:", raw_st):
                 gaps.append((at, "LIMIT", "a list with no limit"))
-        for m in re.finditer(r"(?<![\w.])(fetch|axios(?:\.\w+)?)\s*\(", blank):
+        for m in re.finditer(r"(?<![\w.])(fetch|axios(?:\.\w+)?)\s*(?:<[^();]*>)?\s*\(", blank):
             args = blank[m.end() - 1:closing(blank, m.end() - 1)]
             if not re.search(r"\bsignal\b|\btimeout\b", args):
                 gaps.append((where(m.start()), "WAIT", f"{m[1]}() with no timeout"))
@@ -416,7 +428,8 @@ def js_audit(units):
             hook = bool(HOOK.search(d.what + "/" + u.rel))
             if state != "ok":
                 for recv, line, prefix, nm in uses:
-                    if recv == d.extra and line < d.line and d.what.split(" ", 1)[1].startswith(prefix.rstrip("*")):
+                    path, prefix = d.what.split(" ", 1)[1], prefix.rstrip("*").rstrip("/")
+                    if recv == d.extra and line < d.line and (path == prefix or path.startswith(prefix + "/") or not prefix):  # /user does not cover /users
                         state, name, pos = "ok", f"{nm} at line {line}", 0
             if state != "ok" and u.rel in mounted:
                 state, name, pos = "ok", mounted[u.rel], 0
@@ -433,7 +446,11 @@ def js_audit(units):
                 d.gaps.append((u.line(d.start + w.start()), "WHO", f"writes before {name} is asked"))
             texts = [(lambda i, v=v, a=s[0]: f"{v.rel}:{v.line(a + i)}" if v is not u else v.line(a + i), *pr.text(v, s)) for v, s in pr.reach(u, span)]
             d.touches = any(re.search(DB + "|" + WRITE + r"|(?<![\w.])(?:fetch|axios)\b", c) for _, _, c in texts) or d.what.startswith("action") or bool(d.extra.startswith("handler comes"))
-            d.gaps += judge(texts, hook)
+            a = u.blank.find("(", d.start)
+            head = u.blank[a:closing(u.blank, a)].split("=>")[0] if 0 <= a < d.end else ""
+            if not d.what.startswith("action"):
+                head = " ".join(f"{x}," for x in re.findall(r"\bparams\s*:\s*\{([^{}]*)\}", head))
+            d.gaps += judge(texts, hook, given_ids(head))
             doors.append(d)
     return doors
 
@@ -463,15 +480,17 @@ def py_audit(rel, src):
             body = ast.unparse(n)
             if REFUSES.search(body) and re.search(r"user|session|token|auth", body):
                 guard[dotted(n.decorator_list[0]).split(".")[0]] = f"{n.name} before each request"
-    for fn in funcs.values():
+    for fn in [n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]:  # two doors may share a name
         for deco in fn.decorator_list:
-            if not (isinstance(deco, ast.Call) and isinstance(deco.func, ast.Attribute) and deco.args and isinstance(deco.args[0], ast.Constant)
-                    and deco.func.attr in ("get", "post", "put", "patch", "delete", "route", "api_route") and str(deco.args[0].value).startswith("/")):
+            if not (isinstance(deco, ast.Call) and isinstance(deco.func, ast.Attribute) and deco.func.attr in ("get", "post", "put", "patch", "delete", "route", "api_route")):
+                continue
+            path = next(iter([*deco.args[:1], *(k.value for k in deco.keywords if k.arg in ("path", "rule"))]), None)
+            if not (isinstance(path, ast.Constant) and isinstance(path.value, str) and (path.value == "" or path.value.startswith("/"))):
                 continue
             verb = deco.func.attr.upper()
             if verb in ("ROUTE", "API_ROUTE"):
                 verb = next(("/".join(e.value for e in k.value.elts) for k in deco.keywords if k.arg == "methods" and isinstance(k.value, (ast.List, ast.Tuple))), "GET")
-            path = str(deco.args[0].value)
+            path = path.value or '""'
             d = Door(rel, fn.lineno, f"{verb} {path}", 0, 0, None)
             hook = bool(HOOK.search(path + "/" + fn.name))
             names = [dep(a) for a in [*fn.args.defaults, *fn.args.kw_defaults, *(x.annotation for x in [*fn.args.args, *fn.args.kwonlyargs])] if a is not None]
@@ -503,7 +522,7 @@ def py_audit(rel, src):
                 if not isinstance(st, (ast.Assign, ast.Expr, ast.Return, ast.AnnAssign)) or st.lineno in seen or st.value is None:
                     continue
                 t = ast.unparse(st)
-                if not re.search(DB + r"|\b(?:SELECT|INSERT INTO|UPDATE|DELETE FROM)\b|\.get\(\w+,", t):
+                if not re.search(PY_DB + r"|\b(?:SELECT|INSERT INTO|UPDATE|DELETE FROM)\b|\.get\(\w+,", t):
                     continue
                 seen.add(st.lineno)
                 hit = any(re.search(rf"\b{re.escape(i)}\b", t) for i in ids) or (re.search(FROM_CALLER, t) and re.search(r"\bid\b|_id\b", t))
@@ -522,7 +541,7 @@ def py_audit(rel, src):
             for x in ast.walk(fn):
                 if isinstance(x, ast.For) and "setattr(" in ast.unparse(x) and re.search(r"model_dump|\.dict\(|\.json", ast.unparse(x.iter)):
                     d.gaps.append((x.lineno, "BODY", "every field of the body is set on the row"))
-            d.touches = bool(re.search(DB + r"|\b(?:SELECT|INSERT INTO|UPDATE|DELETE FROM)\b|requests\.|httpx\.", text))
+            d.touches = bool(re.search(PY_DB + r"|\b(?:SELECT|INSERT INTO|UPDATE|DELETE FROM)\b|requests\.|httpx\.", text))
             d.gaps = sorted(set(d.gaps), key=lambda g: (g[1] != "WHO", g[0]))
             doors.append(d)
     return doors
@@ -559,7 +578,10 @@ def main(argv=None) -> int:
     other = {}
     for p in sorted(root.rglob("*")):
         rel = p.relative_to(root).as_posix()
-        if not p.is_file() or set(p.relative_to(root).parts[:-1]) & SKIP or p.name.endswith((".d.ts", ".min.js")) or re.search(r"\.(?:test|spec|stories|config)\.\w+$|^test_|_test\.py$", p.name):
+        folders = p.relative_to(root).parts[:-1]
+        if "app" in folders and re.fullmatch(r"route\.[cm]?[jt]sx?", p.name):
+            folders = folders[:folders.index("app")]  # app/api/test/route.ts is a door, whatever its folder is called
+        if not p.is_file() or set(folders) & SKIP or p.name.endswith((".d.ts", ".min.js")) or re.search(r"\.(?:test|spec|stories|config)\.\w+$|^test_|_test\.py$", p.name):
             continue
         if p.suffix in (".rb", ".php", ".go", ".rs", ".java", ".kt", ".cs", ".ex"):
             other[p.suffix] = other.get(p.suffix, 0) + 1

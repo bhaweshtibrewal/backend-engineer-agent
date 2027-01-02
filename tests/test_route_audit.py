@@ -143,3 +143,80 @@ def test_empty_missing_unreadable_and_unknown():
 def test_nothing_missing_is_still_not_an_all_clear():
     code, out = run({"app/api/n/route.ts": "export async function GET() {\n  const user = await requireUser();\n  return db.note.findMany({ where: { userId: user.id }, take: 5 });\n}"})
     assert code == 0 and "Not seen is not proven" in out, out
+
+
+USER = "  const user = await requireUser();\n"
+
+
+def test_every_express_and_hono_door_is_found():
+    code, out = run({"u.ts": "const users = new Hono<{ V: 1 }>();\nconst cart = express.Router();\nconst seen = new Map();\n"
+                     "users.delete('/:id', async (c) => { await db.user.delete({ where: { id: c.req.param('id') } }); return c.json({}); });\n"
+                     "cart.get('/c/:id?', async (req, res) => { res.json(await db.cart.findUnique({ where: { id: req.params.id } })); });\nseen.get('/x', y);\n"})
+    assert code == 1 and "2 doors" in out and "DELETE /:id  (u.ts:4)" in out and "GET /c/:id?  (u.ts:5)" in out, out
+
+
+def test_a_check_on_one_path_does_not_cover_a_longer_name():
+    door = "app.delete('/users/:id', async (req, res) => { await db.user.deleteMany({}); res.end(); });\n"
+    code, out = run({"s.js": "app.use('/user', requireAuth);\n" + door})
+    assert code == 1 and "no check seen" in out, out
+    for prefix in ("/users", "/users/", "/users/*", "/", "*"):
+        code, out = run({"s.js": f"app.use('{prefix}', requireAuth);\n" + door})
+        assert code == 0, (prefix, out)
+
+
+def test_an_id_from_the_parameters_is_from_the_caller():
+    code, out = run({"app/api/a/[id]/route.ts": "export async function DELETE(req: Request, { params: { id } }: P) {\n" + USER + "  await db.x.delete({ where: { id } });\n}",
+                     "a.ts": "'use server'\nexport async function removeIt(projectId: string) {\n" + USER + "  await db.x.delete({ where: { id: projectId } });\n}\n"
+                             "export const mine = async (projectId: string) => {\n" + USER + "  await db.x.delete({ where: { id: projectId, userId: user.id } });\n}"})
+    assert code == 1 and "WHOSE 2" in out and "WHOSE line 4" in out and "mine" not in out, out
+
+
+def test_mongoose_sequelize_and_rpc_touch_data():
+    for call in ("User.findOneAndUpdate({ _id: req.params.id }, { name: 'x' })", "User.findAll()", "User.findByPk(req.params.id)", "User.destroy({ where: { id: 1 } })",
+                 "supabase.rpc('wipe')", "sql<User[]>`select * from users where id = 1`"):
+        code, out = run({"s.js": "app.get('/u/:id', async (req, res) => {\n  res.json(await " + call + ");\n});\n"})
+        assert code == 1 and "WHO 1" in out, (call, out)
+    assert run({"s.js": "app.post('/logout', (req, res) => { req.session.destroy(() => res.end()); });"})[0] == 0
+
+
+def test_the_body_as_second_argument_and_in_a_new_model():
+    for line in ("await User.findByIdAndUpdate(req.params.id, req.body, { new: true });", "await User.updateOne({ owner: req.user.id }, { $set: req.body });",
+                 "const u = new User(req.body); await u.save();", "const b = req.body; const u = new User(b); await u.save();"):
+        code, out = run({"s.js": "app.put('/u/:id', requireAuth, async (req, res) => {\n  " + line + "\n  res.end();\n});\n"})
+        assert code == 1 and "BODY  line 2" in out, (line, out)
+    code, out = run({"s.js": "app.put('/me', requireAuth, async (req, res) => {\n  await User.updateOne({ owner: req.user.id }, { name: req.body.name });\n  res.end();\n});\n"})
+    assert code == 0, out
+    code, out = run({"s.js": "app.put('/me', requireAuth, async (req, res) => {\n  const b = req.body; req.user.name = b.name; await req.user.save(); res.send(new Response(b));\n});\n"})
+    assert code == 0, out
+
+
+def test_a_typed_call_to_another_service_wants_a_timeout():
+    door = "export async function GET() {\n" + USER + "  return axios.get<User[]>(url%s);\n}"
+    assert "WAIT 1" in run({"app/api/a/route.ts": door % ""})[1]
+    assert run({"app/api/a/route.ts": door % ", { timeout: 5 }"})[0] == 0
+
+
+def test_a_route_folder_called_test_or_build_is_a_door():
+    door = "export async function GET() { return Response.json(await db.user.findMany({ take: 5 })); }"
+    code, out = run({"app/api/test/route.ts": door, "src/app/api/build/route.ts": door, "tests/app/api/x/route.ts": door, ".next/server/app/api/y/route.js": door})
+    assert code == 1 and "2 doors" in out and "/api/test" in out and "/api/build" in out, out
+
+
+def test_python_doors_and_queries_that_were_missed():
+    code, out = run({"m.py": '''
+r = APIRouter(prefix="/items")
+@r.get("")
+def read(db=Depends(get_db)):
+    return db.query(Item).all()
+@r.get(path="/kw")
+def read(session: SessionDep):
+    return session.exec(select(Hero)).all()
+@app.route("/i/<int:item_id>")
+@login_required
+def one(item_id):
+    return Item.query.get(item_id)
+@app.route("/all")
+def every():
+    return Item.query.all()
+'''})
+    assert code == 1 and "4 doors in 1 files. WHO 3, WHOSE 1, BODY 0, LIMIT 3" in out, out
